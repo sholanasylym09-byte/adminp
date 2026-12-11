@@ -15,7 +15,8 @@
 <div class="scroll"><table><tr><th>ID<th>Фото<th>Объявление<th>Категория<th>Цена<th>Автор<th>Статус<th>Просмотры<th>Создано</tr>
 @forelse($rows as $a)
 <tr><td>{{$a->id}}<td>@if($a->photo)<img src="{{$a->photo}}" width="58" alt="">@else — @endif
-<td><a href="/adverts/{{$a->id}}"><b>{{$a->title}}</b></a><br>@foreach($a->promotions as $promo)<small>✦ {{$promo->type->plan()[0]}}</small>@endforeach
+<td><a href="/adverts/{{$a->id}}"><b>{{$a->title}}</b></a><br>@foreach($a->promotions as $promo)<small>{{$promo->type->plan()[0]}}</small>@endforeach
 <td>{{\App\Panel::path($a)}}<td class="nowrap">{{$a->price}} ₸<td><a href="/users/{{$a->user_id}}">{{$a->author}}</a><td><small class="{{$a->status->value}}">{{$a->status->label()}}</small><td>{{$a->views}}<td>@local($a->created_at)</tr>
 @empty<tr><td colspan="9">Нет объявлений по выбранным условиям</tr>@endforelse</table></div>@include('pages')
 @endsection
+
