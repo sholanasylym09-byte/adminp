@@ -47,6 +47,6 @@ class Adverts
 
     public function service(Purchase $request, $id, ?int $cancel = null)
     {
-        return Subscriptions::apply($id,Tariff::from($request->input('type')),$cancel);
+        return Subscriptions::apply($id, Tariff::from($request->input('type')), $cancel);
     }
 }

@@ -19,7 +19,10 @@ class SessionController
             return back()->withErrors('Повторите через '.gmdate('i:s', RateLimiter::availableIn($key)));
         }
         if (! Auth::attempt([($phone ? 'phone' : 'email') => $phone ?? $id, 'password' => $request->password, 'role' => Role::Moderator->value])) {
-            RateLimiter::hit($key, 600);
+            if (RateLimiter::hit($key, 600) === 5) {
+                RateLimiter::clear($key);
+                RateLimiter::increment($key, 600, 5);
+            }
 
             return back()->withErrors(['login' => $request::ERROR]);
         }

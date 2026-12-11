@@ -3,6 +3,7 @@
 namespace App\Http\Controllers;
 
 use App\Http\Requests\CategoryForm;
+use App\Models\Advert;
 use App\Models\Category;
 use Illuminate\Support\Str;
 
@@ -11,8 +12,19 @@ class Categories
     public function index()
     {
         $roots = Category::whereNull('parent_id')->orderBy('name')->get();
-        $counts = ['adverts', 'adverts as live' => fn ($q) => $q->published()];
-        $tree = Category::withCount($counts)->with(['children' => fn ($q) => $q->withCount($counts)->orderBy('name')])->whereNull('parent_id')->orderBy('name')->paginate(20)->withQueryString();
+        $total = Advert::selectRaw('count(*)')
+            ->where(function ($query) {
+                $query->whereColumn('category_id', 'categories.id')
+                    ->orWhereIn('category_id', function ($children) {
+                        $children->from('categories as child')->select('child.id')
+                            ->whereColumn('child.parent_id', 'categories.id');
+                    });
+            });
+        $tree = Category::leftJoin('categories as root', 'root.id', 'categories.parent_id')
+            ->select('categories.*', 'root.name as root_name')
+            ->addSelect(['adverts_count' => $total, 'live' => (clone $total)->published()])
+            ->orderByRaw('coalesce(root.name,categories.name), coalesce(categories.parent_id,categories.id), categories.family, categories.name')
+            ->paginate(20)->withQueryString();
 
         return view('categories', compact('roots', 'tree'));
     }

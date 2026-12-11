@@ -12,6 +12,6 @@ class Moderator
             return app(Controllers\SessionController::class)->destroy();
         }
 
-return $next($request);
+        return $next($request);
     }
 }

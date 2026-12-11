@@ -12,7 +12,7 @@ use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\DB;
 use Tests\TestCase;
 
-class ExampleTest extends TestCase
+class PanelTest extends TestCase
 {
     use RefreshDatabase;
 
@@ -150,5 +150,37 @@ class ExampleTest extends TestCase
         auth()->user()->forceFill(['role' => Role::User])->save();
         $this->get('/')->assertRedirect('/login');
         $this->assertGuest();
+    }
+
+    public function test_export_order_across_chunks(): void
+    {
+        $csv = $this->admin()->get('/adverts/export?sort=price&direction=asc')->streamedContent();
+        $file = fopen('php://memory', 'w+');
+        fwrite($file, $csv);
+        rewind($file);
+        fgetcsv($file, 0, ';', '"', '');
+        $ids = [];
+        while ($row = fgetcsv($file, 0, ';', '"', '')) {
+            $ids[] = (int) $row[0];
+        }
+        $this->assertSame(Advert::orderBy('price')->orderBy('id')->pluck('id')->all(), $ids);
+    }
+
+    public function test_page_size(): void
+    {
+        $this->admin()->post('/categories', ['name' => 'Новая группа'])->assertSessionDoesntHaveErrors();
+        $this->get('/categories')->assertViewHas('tree', fn ($tree) => $tree->count() === 20 && $tree->total() === 21);
+    }
+
+    public function test_bad_filters(): void
+    {
+        $this->admin()->get('/adverts?status=foo&price_from=abc')->assertRedirect('/adverts')->assertSessionHasErrors();
+    }
+
+    public function test_cancel_queue(): void
+    {
+        $id = Promotion::active()->whereAdvertId(1000)->firstOrFail()->id;
+        $this->admin()->post("/adverts/1000/service/$id", ['type' => Tariff::Color->value])->assertRedirect();
+        $this->assertSame(2, Promotion::whereAdvertId(1000)->whereType(Tariff::Color)->whereDisabledBy(1)->count());
     }
 }

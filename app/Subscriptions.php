@@ -29,6 +29,6 @@ class Subscriptions
             $a->promotions()->create(['type' => $type, 'price' => $price, 'starts' => $start, 'ends' => $start->copy()->addDays($days), 'moderator_id' => Auth::id()]);
         });
 
-        return back()->with('ok','Услуги обновлены');
+        return back()->with('ok', 'Услуги обновлены');
     }
 }

@@ -44,6 +44,6 @@ class Listing
         }
         $dir = $f['direction'] ?? 'desc';
 
-        return $q->orderBy('adverts.'.($f['sort'] ?? 'created_at'),$dir)->orderBy('adverts.id',$dir);
+        return $q->orderBy('adverts.'.($f['sort'] ?? 'created_at'), $dir)->orderBy('adverts.id', $dir);
     }
 }
