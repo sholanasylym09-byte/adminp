@@ -1,0 +1,41 @@
+{
+  "version": "2.0.0",
+  "tasks": [
+    {
+      "label": "Панель • запуск",
+      "type": "process",
+      "command": "C:/OSPanel/modules/PHP-8.4/php.exe",
+      "args": [
+        "artisan",
+        "serve",
+        "--host=127.0.0.1",
+        "--port=8017"
+      ],
+      "problemMatcher": []
+    },
+    {
+      "label": "Панель • тесты",
+      "type": "process",
+      "command": "C:/OSPanel/modules/PHP-8.4/php.exe",
+      "args": [
+        "artisan",
+        "test"
+      ],
+      "problemMatcher": []
+    },
+    {
+      "label": "Панель • локальная MySQL на этом ПК",
+      "type": "process",
+      "command": "C:/OSPanel/modules/MySQL-8.0/bin/mysqld.exe",
+      "args": [
+        "--no-defaults",
+        "--datadir=${workspaceFolder}/localdb",
+        "--bind-address=127.0.0.1",
+        "--port=33319",
+        "--mysqlx=OFF",
+        "--console"
+      ],
+      "problemMatcher": []
+    }
+  ]
+}
