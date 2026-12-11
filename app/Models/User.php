@@ -1,3 +1,25 @@
-<?php namespace App\Models;
-use App\{Role,Status,Tariff,Panel,Phone,Moderation,Listing,Export};use App\Models\{Advert,Category,User,Promotion};use Illuminate\Support\Facades\{DB,Auth,Gate,RateLimiter};use Illuminate\Validation\Rule;use Illuminate\Validation\ValidationException;
-class User extends \Illuminate\Foundation\Auth\User{use \Illuminate\Database\Eloquent\Factories\HasFactory;protected $hidden=['password'];protected $casts=['role'=>Role::class];function adverts(){return $this->hasMany(Advert::class);}function getFormattedAttribute(){return preg_replace('/^7(...)(...)(..)(..)$/','+7 ($1) $2-$3-$4',$this->phone);}}
+<?php
+
+namespace App\Models;
+
+use App\Role;
+use Illuminate\Database\Eloquent\Factories\HasFactory;
+
+class User extends \Illuminate\Foundation\Auth\User
+{
+    use HasFactory;
+
+    protected $hidden = ['password'];
+
+    protected $casts = ['role' => Role::class];
+
+    public function adverts()
+    {
+        return $this->hasMany(Advert::class);
+    }
+
+    public function getFormattedAttribute()
+    {
+        return preg_replace('/^7(...)(...)(..)(..)$/', '+7 ($1) $2-$3-$4', $this->phone);
+    }
+}

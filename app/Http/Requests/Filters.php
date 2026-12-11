@@ -1,3 +1,17 @@
-<?php namespace App\Http\Requests;
-use App\{Role,Status,Tariff,Panel,Phone,Moderation,Listing,Export};use App\Models\{Advert,Category,User,Promotion};use Illuminate\Support\Facades\{DB,Auth,Gate,RateLimiter};use Illuminate\Validation\Rule;use Illuminate\Validation\ValidationException;
-class Filters extends \Illuminate\Foundation\Http\FormRequest{protected $redirect='/adverts'; function rules():array{return ['status'=>'nullable|array','status.*'=>[Rule::enum(Status::class)],'category'=>'nullable|integer','price_from'=>'nullable|numeric|min:0','price_to'=>'nullable|numeric|min:0','from'=>'nullable|date_format:Y-m-d','to'=>'nullable|date_format:Y-m-d','paid'=>'nullable|boolean','q'=>'nullable|string|max:255','sort'=>'nullable|in:price,views,created_at','direction'=>'nullable|in:asc,desc'];}}
+<?php
+
+namespace App\Http\Requests;
+
+use App\Status;
+use Illuminate\Foundation\Http\FormRequest;
+use Illuminate\Validation\Rule;
+
+class Filters extends FormRequest
+{
+    protected $redirect = '/adverts';
+
+    public function rules(): array
+    {
+        return ['status' => 'nullable|array', 'status.*' => [Rule::enum(Status::class)], 'category' => 'nullable|integer', 'price_from' => 'nullable|numeric|min:0', 'price_to' => 'nullable|numeric|min:0', 'from' => 'nullable|date_format:Y-m-d', 'to' => 'nullable|date_format:Y-m-d', 'paid' => 'nullable|boolean', 'q' => 'nullable|string|max:255', 'sort' => 'nullable|in:price,views,created_at', 'direction' => 'nullable|in:asc,desc'];
+    }
+}

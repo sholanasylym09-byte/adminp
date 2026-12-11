@@ -1,3 +1,18 @@
-<?php namespace Database\factories;
-use App\{Role,Status,Tariff,Panel,Phone,Moderation,Listing,Export};use App\Models\{Advert,Category,User,Promotion};use Illuminate\Support\Facades\{DB,Auth,Gate,RateLimiter};use Illuminate\Validation\Rule;use Illuminate\Validation\ValidationException;
-class UserFactory extends \Illuminate\Database\Eloquent\Factories\Factory{protected $model=User::class;function definition():array{return ['name'=>fake('ru_RU')->name(),'phone'=>fake()->unique()->numerify('7701#######'),'email'=>fake()->unique()->safeEmail(),'role'=>Role::User,'password'=>\Illuminate\Support\Facades\Hash::make('Geek#2026',['rounds'=>4])];}}
+<?php
+
+namespace Database\factories;
+
+use App\Models\User;
+use App\Role;
+use Illuminate\Database\Eloquent\Factories\Factory;
+use Illuminate\Support\Facades\Hash;
+
+class UserFactory extends Factory
+{
+    protected $model = User::class;
+
+    public function definition(): array
+    {
+        return ['name' => fake('ru_RU')->name(), 'phone' => fake()->unique()->numerify('7701#######'), 'email' => fake()->unique()->safeEmail(), 'role' => Role::User, 'password' => Hash::make('Geek#2026', ['rounds' => 4])];
+    }
+}
