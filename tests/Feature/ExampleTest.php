@@ -8,7 +8,7 @@ protected $seed=true;
 function admin(){return $this->actingAs(User::findOrFail(1));}
 function change($id,$before,$after){return $this->admin()->post("/adverts/$id/status",['expected'=>$before->value,'target'=>$after->value,'reason'=>'Неверная категория']);}
 public function test_phones():void{foreach(['+7 (700) 000-00-01','8 700 000 00 01','87000000001','7000000001',' MODERATOR@GEEK.TEST '] as $login){$this->post('/login',compact('login')+['password'=>'Geek#2026'])->assertRedirect('/');$this->assertAuthenticated();$this->post('/logout');}}
-public function test_generic_error():void{foreach([['user','Geek#2026'],['moderator','wrong']] as [$name,$password])$this->post('/login',['login'=>$name.'@geek.test','password'=>$password])->assertSessionHasErrors([0=>'Неверный логин или пароль']);$this->assertGuest();}
+public function test_generic_error():void{foreach([['user','Geek#2026'],['moderator','wrong']] as [$name,$password])$this->post('/login',['login'=>$name.'@geek.test','password'=>$password])->assertSessionHasErrors(["login"=>'Неверный логин или пароль']);$this->assertGuest();}
 public function test_lockout():void{$login='7000000001';for($i=0;$i<5;$i++)$this->post('/login',compact('login')+['password'=>'bad']);$this->post('/login',['login'=>'87000000001','password'=>'Geek#2026'])->assertSessionHasErrors();$this->assertGuest();$this->travel(11)->minutes();$this->post('/login',compact('login')+['password'=>'Geek#2026'])->assertRedirect('/');}
 public function test_forbidden():void{$this->change(1,Status::Rejected,Status::Live)->assertStatus(422);$this->assertSame(Status::Rejected,Advert::find(1)->status);}
 public function test_stale():void{$this->change(1000,Status::Review,Status::Rejected)->assertStatus(422)->assertSee('другим модератором');}
@@ -21,7 +21,7 @@ public function test_tree():void{$this->admin()->post('/categories',['name'=>'К
 public function test_strict_id():void{$this->admin()->get('/users?q=5abc')->assertOk()->assertSee('Ничего не найдено');}
 public function test_literal():void{$this->admin()->get('/adverts?q=100%25')->assertOk()->assertViewHas('rows',fn($r)=>$r->total()===1 && $r->first()->id===1000);}
 public function test_csv():void{$csv=$this->admin()->get('/adverts/export?q=100%25')->assertOk()->streamedContent();$this->assertStringStartsWith("\xEF\xBB\xBF",$csv);$this->assertStringContainsString("\"Состояние: \"\"как новый\"\";\nкомплект полный, коробка есть\"",$csv);$this->assertDatabaseHas('export_logs',['rows'=>1]);}
-public function test_budget():void{$this->admin();foreach(['/adverts?paid=1','/adverts','/categories','/users','/users/5'] as $url){DB::flushQueryLog();DB::enableQueryLog();$this->get($url)->assertOk();$this->assertLessThanOrEqual(8,count(DB::getQueryLog()),$url);}}
+public function test_budget():void{$this->admin();foreach(['/adverts?paid=1','/adverts','/categories','/users','/users/5','/adverts/1000'] as $url){DB::flushQueryLog();DB::enableQueryLog();$this->get($url)->assertOk();$this->assertLessThanOrEqual(8,count(DB::getQueryLog()),$url);}}
 public function test_screens():void{$this->get('/')->assertRedirect('/login');$this->admin();foreach(['/','/adverts/1000','/adverts/999'] as $url)$this->get($url)->assertOk();}
 public function test_revoked():void{$this->admin();auth()->user()->forceFill(['role'=>\App\Role::User])->save();$this->get('/')->assertRedirect('/login');$this->assertGuest();}
 }

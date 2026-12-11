@@ -2,7 +2,7 @@
 use App\{Role,Status,Tariff,Panel,Phone,Moderation,Listing,Export};use App\Models\{Advert,Category,User,Promotion};use Illuminate\Support\Facades\{DB,Auth,Gate,RateLimiter};use Illuminate\Validation\Rule;use Illuminate\Validation\ValidationException;
 class Listing{static function query(array $f=[]){
 $q=Advert::from('adverts')->join('users as u','u.id','adverts.user_id')->join('categories as c','c.id','adverts.category_id')->leftJoin('categories as p','p.id','c.parent_id')
-->select('adverts.*','u.name as author','u.phone','u.email','c.name as category','p.name as parent')
+->select('adverts.*','u.name as author','u.phone','u.email','u.role as author_role','u.created_at as registered','c.name as category','p.name as parent')
 ->addSelect(['photo'=>DB::table('advert_photos')->select('path')->whereColumn('advert_id','adverts.id')->orderBy('position')->limit(1)])
 ->with(['promotions'=>fn($q)=>$q->active()]);
 if(!empty($f['status']))$q->whereIn('adverts.status',$f['status']);
