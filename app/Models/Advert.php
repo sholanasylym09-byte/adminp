@@ -1,0 +1,3 @@
+<?php namespace App\Models;
+use App\{Role,Status,Tariff,Panel,Phone,Moderation,Listing,Export};use App\Models\{Advert,Category,User,Promotion};use Illuminate\Support\Facades\{DB,Auth,Gate,RateLimiter};use Illuminate\Validation\Rule;use Illuminate\Validation\ValidationException;
+class Advert extends \Illuminate\Database\Eloquent\Model{public $timestamps=false;protected $guarded=[];protected $casts=['status'=>Status::class,'created_at'=>'datetime','published_at'=>'datetime'];function promotions(){return $this->hasMany(Promotion::class);}function scopePublished($q){return $q->where('status',Status::Live);}}
