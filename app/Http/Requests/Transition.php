@@ -1,0 +1,3 @@
+<?php namespace App\Http\Requests;
+use App\{Role,Status,Tariff,Panel,Phone,Moderation,Listing,Export};use App\Models\{Advert,Category,User,Promotion};use Illuminate\Support\Facades\{DB,Auth,Gate,RateLimiter};use Illuminate\Validation\Rule;use Illuminate\Validation\ValidationException;
+class Transition extends \Illuminate\Foundation\Http\FormRequest{function messages(){return ['reason.*'=>'Укажите причину от 10 до 2000 символов'];} function rules():array{return ['expected'=>['required',Rule::enum(Status::class)],'target'=>['required',Rule::enum(Status::class)],'reason'=>[Rule::requiredIf($this->target===Status::Rejected->value),'nullable','string','min:10','max:2000']];}}
